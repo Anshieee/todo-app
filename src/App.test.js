@@ -489,6 +489,29 @@ test('shows a search-specific empty state when no todos match', () => {
   expect(screen.getByText('1 of 1 remaining')).toBeInTheDocument();
 });
 
+test('shows how many todos match the search', () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  ['buy milk', 'buy eggs', 'walk the dog'].forEach((task) => {
+    fireEvent.change(input, { target: { value: task } });
+    fireEvent.submit(input.closest('form'));
+  });
+
+  const searchInput = screen.getByRole('searchbox', { name: 'Search tasks' });
+
+  expect(screen.queryByText(/tasks match/)).not.toBeInTheDocument();
+
+  fireEvent.change(searchInput, { target: { value: 'buy' } });
+
+  expect(screen.getByText('2 of 3 tasks match')).toBeInTheDocument();
+
+  fireEvent.change(searchInput, { target: { value: '' } });
+
+  expect(screen.queryByText(/tasks match/)).not.toBeInTheDocument();
+});
+
 
 test('completes all visible todos at once', () => {
   window.localStorage.clear();

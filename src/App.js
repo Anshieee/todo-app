@@ -484,13 +484,14 @@ function App() {
       </>
     );
   };
-  const filteredTodos = todos
-    .filter((todo) => {
-      if (filter === "active") return !todo.completed;
-      if (filter === "completed") return todo.completed;
-      return true;
-    })
-    .filter((todo) => todo.text.toLowerCase().includes(needle));
+  const todosMatchingFilter = todos.filter((todo) => {
+    if (filter === "active") return !todo.completed;
+    if (filter === "completed") return todo.completed;
+    return true;
+  });
+  const filteredTodos = todosMatchingFilter.filter((todo) =>
+    todo.text.toLowerCase().includes(needle),
+  );
 
   return (
     <div className="app">
@@ -568,34 +569,41 @@ function App() {
           </button>
         ))}
         <div className="search-wrapper">
-          <input
-            type="search"
-            ref={searchRef}
-            className="search-input"
-            placeholder="Search tasks..."
-            aria-label="Search tasks"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                setQuery("");
-                searchRef.current.focus();
-              }
-            }}
-          />
-
-          {query !== "" && (
-            <button
-              type="button"
-              className="clear-search-btn"
-              aria-label="Clear search"
-              onClick={() => {
-                setQuery("");
-                searchRef.current.focus();
+          <div style={{ position: "relative" }}>
+            <input
+              type="search"
+              ref={searchRef}
+              className="search-input"
+              placeholder="Search tasks..."
+              aria-label="Search tasks"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQuery("");
+                  searchRef.current.focus();
+                }
               }}
-            >
-              ×
-            </button>
+            />
+
+            {query !== "" && (
+              <button
+                type="button"
+                className="clear-search-btn"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current.focus();
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+          {query.trim() !== "" && (
+            <p className="search-match-count">
+              {filteredTodos.length} of {todosMatchingFilter.length} tasks match
+            </p>
           )}
         </div>
       </div>
